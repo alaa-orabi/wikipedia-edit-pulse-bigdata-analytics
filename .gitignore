@@ -1,0 +1,4 @@
+.venv/
+__pycache__/
+.env
+kafka-to-spark/state/*.db
