@@ -4,7 +4,7 @@ import time
 from datetime import datetime, timedelta
 
 import requests
-
+from kafka import KafkaProducer
 from api_client import fetch_recent_changes
 from config import POLL_INTERVAL_SECONDS, OVERLAP_SECONDS, FALLBACK_PATH
 from deduplicator import Deduplicator
@@ -12,9 +12,12 @@ from transformer import transform
 
 TIME_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
 
-
+producer = KafkaProducer(
+    bootstrap_servers="localhost:9092",
+    value_serializer=lambda value: json.dumps(value).encode("utf-8"),
+) 
 def publish(record):
-    pass  # Kafka will be added here later
+        producer.send("wiki-edits", value=record).get(timeout=10)
 
 
 def next_since(records):
